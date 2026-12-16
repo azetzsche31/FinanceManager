@@ -11,7 +11,6 @@ public class UpdateServiceTest {
     void shouldExtractVersionFromJson() {
 
         UpdateService updateService = new UpdateService();
-
         String json = "{\"tag_name\":\"v1.0.0\"}";
 
         String version = updateService.extractVersion(json);
@@ -81,14 +80,14 @@ public class UpdateServiceTest {
     @Test
     void shouldDetectUpdateFromJson() {
 
-        UpdateService updateService = new UpdateService();
+        UpdateService updateService = new UpdateService(() -> "", "1.0.0");
 
         String json = """
-                {
-                    "tag_name": "v1.1.0",
-                    "html_url": "https://github.com/azetzsche31/FinanceManager/releases/tag/v1.1.0"
-                }
-                """;
+            {
+                "tag_name": "v1.2.0",
+                "html_url": "https://github.com/azetzsche31/FinanceManager/releases/tag/v1.2.0"
+            }
+            """;
 
         assertTrue(updateService.isUpdateAvailable(json));
     }
@@ -113,12 +112,12 @@ public class UpdateServiceTest {
 
         ReleaseProvider fakeProvider = () -> """
             {
-                "tag_name": "v1.1.0",
-                "html_url": "https://github.com/azetzsche31/FinanceManager/releases/tag/v1.1.0"
+                "tag_name": "v1.2.0",
+                "html_url": "https://github.com/azetzsche31/FinanceManager/releases/tag/v1.2.0"
             }
             """;
 
-        UpdateService updateService = new UpdateService(fakeProvider);
+        UpdateService updateService = new UpdateService(fakeProvider,"1.0.0");
 
         assertTrue(updateService.isUpdateAvailable());
     }
@@ -133,8 +132,23 @@ public class UpdateServiceTest {
             }
             """;
 
-        UpdateService updateService = new UpdateService(fakeProvider);
+        UpdateService updateService = new UpdateService(fakeProvider, "1.1.0");
 
         assertFalse(updateService.isUpdateAvailable());
+    }
+
+    @Test
+    void shouldNotDetectUpdateForSameVersion() {
+
+        UpdateService updateService = new UpdateService(() -> "", "1.1.0");
+
+        String json = """
+            {
+                "tag_name": "v1.1.0",
+                "html_url": "https://github.com/azetzsche31/FinanceManager/releases/tag/v1.1.0"
+            }
+            """;
+
+        assertFalse(updateService.isUpdateAvailable(json));
     }
 }

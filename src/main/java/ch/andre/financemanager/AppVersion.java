@@ -6,7 +6,7 @@ import java.util.Properties;
 
 public class AppVersion {
 
-    public static final String CURRENT_VERSION = "1.0.0";
+    public static final String CURRENT_VERSION = loadVersion();
 
     private AppVersion() {
         // Verhinder die Erstellung von Objekten

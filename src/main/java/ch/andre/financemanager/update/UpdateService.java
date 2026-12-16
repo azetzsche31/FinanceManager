@@ -19,8 +19,8 @@ public class UpdateService {
             "https://api.github.com/repos/azetzsche31/FinanceManager/releases/latest";
 
     private final HttpClient client;
-
     private final ReleaseProvider releaseProvider;
+    private final String currentVersion;
 
     public UpdateService() {
         this(HttpClient.newBuilder()
@@ -31,11 +31,13 @@ public class UpdateService {
     public UpdateService(HttpClient client) {
         this.client = Objects.requireNonNull(client);
         this.releaseProvider = this::fetchLatestRelease;
+        this.currentVersion = AppVersion.CURRENT_VERSION;
     }
 
-    public UpdateService(ReleaseProvider releaseProvider) {
+    public UpdateService(ReleaseProvider releaseProvider, String currentVersion) {
         this.client = null;
         this.releaseProvider = Objects.requireNonNull(releaseProvider);
+        this.currentVersion = Objects.requireNonNull(currentVersion);
     }
 
     public String fetchLatestRelease() throws IOException, InterruptedException {
@@ -175,7 +177,7 @@ public class UpdateService {
         String latestVersion = extractVersion(releaseJson);
 
         return isNewerVersion(
-                AppVersion.CURRENT_VERSION,
+                currentVersion,
                 latestVersion
         );
     }
