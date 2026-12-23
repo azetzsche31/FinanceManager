@@ -135,7 +135,10 @@ public class UpdateService {
             }
         }
 
-        return false;
+        boolean currentIsSnapshot = currentVersion.endsWith("-SNAPSHOT");
+        boolean latestIsSnapshot = latestVersion.endsWith("-SNAPSHOT");
+
+        return currentIsSnapshot && !latestIsSnapshot;
 
     }
 

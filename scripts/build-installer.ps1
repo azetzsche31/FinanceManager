@@ -18,6 +18,11 @@ Set-Location $projectRoot
 [xml]$pom = Get-Content ".\pom.xml"
 $version = $pom.project.version
 
+if ($version -notmatch '^\d+\.\d+\.\d+$')
+{
+    throw "Installer Erstellung nicht erlaubt. Ungültige Release-Version: $version"
+}
+
 $appName = "FinanceManager"
 $mainJar = "finance-manager-$version.jar"
 $mainClass = "ch.andre.financemanager.FinanceManagerLauncher"

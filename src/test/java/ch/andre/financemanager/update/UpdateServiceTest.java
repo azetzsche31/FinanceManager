@@ -60,7 +60,7 @@ public class UpdateServiceTest {
 
         UpdateService updateService = new UpdateService();
 
-        assertFalse(
+        assertTrue(
                 updateService.isNewerVersion("1.0-SNAPSHOT", "v1.0.0")
         );
 
@@ -74,6 +74,18 @@ public class UpdateServiceTest {
 
         assertFalse(
                 updateService.isNewerVersion("2.0-SNAPSHOT", "v1.9.0")
+        );
+
+        assertFalse(
+                updateService.isNewerVersion("1.2.0-SNAPSHOT", "v1.2.0-SNAPSHOT")
+        );
+
+        assertFalse(
+                updateService.isNewerVersion("1.2.0", "v1.2.0-SNAPSHOT")
+        );
+
+        assertFalse(
+                updateService.isNewerVersion("1.2.0-SNAPSHOT", "v1.1.1")
         );
     }
 
@@ -150,5 +162,19 @@ public class UpdateServiceTest {
             """;
 
         assertFalse(updateService.isUpdateAvailable(json));
+    }
+
+    @Test
+    void shouldDetectStableReleaseAsNewerThanSnapshot() {
+
+        UpdateService updateService =
+                new UpdateService(() -> "", "1.2.0-SNAPSHOT");
+
+        boolean result = updateService.isNewerVersion(
+                "1.2.0-SNAPSHOT",
+                "v1.2.0"
+        );
+
+        assertTrue(result);
     }
 }
